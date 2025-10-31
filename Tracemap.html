@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TraceMap - Digital Footprint Simulator</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  background: radial-gradient(circle at top, #020617, #000);
+  color: #fff;
+  overflow-x: hidden;
+}
+header {
+  background: linear-gradient(90deg, #00ffff, #0077ff);
+  color: #000;
+  padding: 1.5em;
+  text-align: center;
+  font-size: 1.8em;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+#intro {
+  text-align: center;
+  padding: 50px 20px;
+}
+#intro h2 { font-size: 2em; }
+#intro button {
+  background: #00ffff;
+  color: #000;
+  border: none;
+  padding: 12px 25px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+#intro button:hover { background: #00bcd4; }
+
+.map-container {
+  display: none;
+  position: relative;
+  width: 100%;
+  height: 85vh;
+  background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/World_map_-_low_resolution.svg/2000px-World_map_-_low_resolution.svg.png') no-repeat center/cover;
+  overflow: hidden;
+}
+.dot {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  background: #00ffffaa;
+  border-radius: 50%;
+  box-shadow: 0 0 20px #00ffffaa;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.dot:hover { transform: scale(1.4); }
+.card {
+  position: absolute;
+  background: #0b1224;
+  border: 1px solid #00ffff77;
+  border-radius: 10px;
+  padding: 15px;
+  font-size: 0.9em;
+  display: none;
+  width: 220px;
+  z-index: 10;
+  box-shadow: 0 0 20px #00ffff33;
+}
+.trace-line {
+  position: absolute;
+  height: 2px;
+  background: #00ffff55;
+  transform-origin: left;
+  animation: trace 1.5s ease forwards;
+}
+@keyframes trace {
+  from { opacity: 0; transform: scaleX(0); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+.note {
+  background: #061229;
+  border-left: 4px solid #00ffff;
+  padding: 20px;
+  margin: 20px;
+  border-radius: 8px;
+  font-size: 0.95em;
+}
+footer {
+  text-align: center;
+  padding: 1em;
+  background: #001;
+  color: #00ffffcc;
+  font-size: 0.8em;
+}
+</style>
+</head>
+<body>
+
+<header>🌍 TraceMap – Global Digital Footprint Simulator</header>
+
+<section id="intro">
+  <h2>See how your digital traces could travel the world 🌐</h2>
+  <p>Explore a simulation showing how online activities might appear across different countries. (No real data used.)</p>
+  <button onclick="startSimulation()">Start Simulation</button>
+</section>
+
+<div class="map-container" id="map">
+  <div class="dot" style="top:40%; left:30%;" data-info="Twitter post – Berlin, DE (2019)"></div>
+  <div class="dot" style="top:55%; left:65%;" data-info="Instagram tag – Sydney, AU (2021)"></div>
+  <div class="dot" style="top:35%; left:80%;" data-info="GitHub repo activity – Tokyo, JP (2020)"></div>
+  <div class="dot" style="top:45%; left:50%;" data-info="LinkedIn profile – India (2022)"></div>
+  <div class="dot" style="top:25%; left:20%;" data-info="Reddit comment – USA (2018)"></div>
+  <div class="card" id="infoBox"></div>
+</div>
+
+<div class="note" id="note" style="display:none;">
+  ⚠️ <strong>Awareness Message:</strong>  
+  This simulation uses fictional data to demonstrate how information shared online could potentially appear worldwide.  
+  Always practice <strong>ethical OSINT</strong> and protect your personal privacy.
+</div>
+
+<footer>Made for Cyber Awareness | © 2025 TraceMap</footer>
+
+<script>
+const map = document.getElementById("map");
+const infoBox = document.getElementById("infoBox");
+const note = document.getElementById("note");
+
+function startSimulation() {
+  document.getElementById('intro').style.display = 'none';
+  map.style.display = 'block';
+  note.style.display = 'block';
+  simulateTraces();
+}
+
+map.addEventListener("click", (e) => {
+  if (e.target.classList.contains("dot")) {
+    const info = e.target.dataset.info;
+    infoBox.innerHTML = `<strong>Detected Source</strong><br>${info}`;
+    infoBox.style.display = "block";
+    infoBox.style.top = e.target.offsetTop - 70 + "px";
+    infoBox.style.left = e.target.offsetLeft + 25 + "px";
+  } else {
+    infoBox.style.display = "none";
+  }
+});
+
+function simulateTraces() {
+  const mapRect = map.getBoundingClientRect();
+  const points = Array.from(document.querySelectorAll(".dot")).map(dot => ({
+    x: dot.offsetLeft + 7,
+    y: dot.offsetTop + 7
+  }));
+  
+  for (let i = 0; i < points.length - 1; i++) {
+    drawTrace(points[i].x, points[i].y, points[i+1].x, points[i+1].y);
+  }
+}
+
+function drawTrace(x1, y1, x2, y2) {
+  const line = document.createElement("div");
+  line.className = "trace-line";
+  const dx = x2 - x1, dy = y2 - y1;
+  const length = Math.sqrt(dx * dx + dy * dy);
+  const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+  line.style.width = length + "px";
+  line.style.top = y1 + "px";
+  line.style.left = x1 + "px";
+  line.style.transform = `rotate(${angle}deg) scaleX(0)`;
+  map.appendChild(line);
+  setTimeout(() => (line.style.transform = `rotate(${angle}deg) scaleX(1)`), 200);
+}
+</script>
+</body>
+</html>
